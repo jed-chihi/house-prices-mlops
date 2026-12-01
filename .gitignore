@@ -6,3 +6,7 @@ mlruns/
 *.joblib
 *.pkl
 test_environment.py
+.last_state
+watch.log
+uvicorn.log
+.pytest_cache/

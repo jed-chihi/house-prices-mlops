@@ -79,3 +79,8 @@ def save_model(model, path="model.joblib"):
 def load_model(path="model.joblib"):
     """Load a saved model."""
     return joblib.load(path)
+
+
+def predict_price(model, features):
+    """Predict the price (TND) of one house described by a dict of features."""
+    return float(model.predict(pd.DataFrame([features]))[0])
