@@ -1,6 +1,8 @@
 """Modular ML pipeline for Tunisian house price prediction."""
 
 import joblib
+import mlflow
+import mlflow.sklearn
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
@@ -84,3 +86,24 @@ def load_model(path="model.joblib"):
 def predict_price(model, features):
     """Predict the price (TND) of one house described by a dict of features."""
     return float(model.predict(pd.DataFrame([features]))[0])
+
+
+MLFLOW_URI = "sqlite:///mlflow.db"
+EXPERIMENT = "house-prices"
+
+
+def log_to_mlflow(model, params, metrics, artifact_path=None):
+    """Log params, metrics and the model of one training run to MLflow."""
+    mlflow.set_tracking_uri(MLFLOW_URI)
+    mlflow.set_experiment(EXPERIMENT)
+    with mlflow.start_run():
+        mlflow.log_params(params)
+        mlflow.log_metrics(metrics)
+        mlflow.sklearn.log_model(
+            model,
+            name="model",
+            registered_model_name="house-price-model",
+            serialization_format="cloudpickle",
+        )
+        if artifact_path:
+            mlflow.log_artifact(artifact_path)

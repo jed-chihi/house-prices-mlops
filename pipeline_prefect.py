@@ -126,6 +126,18 @@ def api_task():
 
 
 # ------------------------------ FLOWS ------------------------------
+@task(name="launch-mlflow-ui")
+def mlflow_ui_task():
+    get_run_logger().info("MLflow UI on http://127.0.0.1:5000 (Ctrl+C to stop)")
+    cmd = [py(), "-m", "mlflow", "ui", "--backend-store-uri", "sqlite:///mlflow.db"]
+    subprocess.run(cmd + ["--host", "0.0.0.0", "--port", "5000"], cwd=ROOT)
+
+
+@flow(name="mlflow", log_prints=True)
+def mlflow_flow():
+    mlflow_ui_task()
+
+
 @flow(name="install", log_prints=True)
 def install_flow():
     create_venv_task()
@@ -188,6 +200,7 @@ def all_flow():
 
 
 FLOWS = {
+    "mlflow": mlflow_flow,
     "all": all_flow,
     "install": install_flow,
     "code": code_flow,
